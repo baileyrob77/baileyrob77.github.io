@@ -61,15 +61,6 @@ footer{text-align:center;color:#7a94a8;font-size:13px;padding:32px}
 <main id="app"><div class="loading">Loading…</div></main>
 <footer>DeafCanWork — connecting Deaf, Hard-of-Hearing, and DeafBlind talent with employers who value them.<br><span style="font-size: 0.9em;"><a href="https://www.instagram.com/DeafWork2026" target="_blank" rel="noopener">📸 Instagram</a> · <a href="https://www.facebook.com/share/1Ek4zL2iFy/" target="_blank" rel="noopener">📘 Facebook</a> · <a href="deafwork-privacy.html">Privacy</a> · <a href="deafwork-terms.html">Terms</a> · <a href="deafpulse.html">🤟 Deaf Pulse</a> · <a href="about.html">About</a> · <a href="about.html#support">Support</a></span></footer>
 
-<!-- Hidden static form so Netlify detects it at deploy time.
-     The visible modal form below POSTs with the same form name. -->
-<form name="contact-employer" data-netlify="true" netlify-honeypot="bot-field" hidden>
-  <input type="text" name="name">
-  <input type="email" name="email">
-  <input type="text" name="job_title">
-  <input type="text" name="company">
-  <textarea name="message"></textarea>
-</form>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -201,7 +192,7 @@ async function main(){
   injectSchema(posting);
 }
 
-// --- Message-this-employer modal (Netlify Forms; Rob relays to the employer) ---
+// --- Message-this-employer modal (prefilled email; Rob relays to the employer) ---
 function openMsgModal(jobTitle, company){
   var back=document.createElement("div");
   back.className="modal-back";
@@ -210,12 +201,10 @@ function openMsgModal(jobTitle, company){
     '<h2>Message this employer</h2>'+
     '<p class="sub">About: <strong>'+esc(jobTitle)+'</strong> at '+esc(company)+'<br>'+
     'Your message goes to DeafCanWork, and we pass it to the employer — no phone calls needed.</p>'+
-    '<form id="msgform" name="contact-employer" method="POST" data-netlify="true" netlify-honeypot="bot-field">'+
-    '<input type="hidden" name="form-name" value="contact-employer">'+
-    '<input type="hidden" name="job_title" value="'+esc(jobTitle)+'">'+
+    '<form id="msgform">'+
+        '<input type="hidden" name="job_title" value="'+esc(jobTitle)+'">'+
     '<input type="hidden" name="company" value="'+esc(company)+'">'+
-    '<p hidden><label>Don\'t fill this out: <input name="bot-field"></label></p>'+
-    '<label for="m-name">Your name</label>'+
+        '<label for="m-name">Your name</label>'+
     '<input id="m-name" name="name" type="text" required autocomplete="name">'+
     '<label for="m-email">Your email</label>'+
     '<input id="m-email" name="email" type="email" required autocomplete="email">'+
@@ -233,26 +222,15 @@ function openMsgModal(jobTitle, company){
     var d={name:document.getElementById("m-name").value.trim(),
            email:document.getElementById("m-email").value.trim(),
            msg:document.getElementById("m-msg").value.trim()};
-    // Failure path: never claim success. Offer a prefilled email to DeafCanWork
-    // with the visitor's message preserved, so nothing they typed is lost.
-    function msgFail(){
-      var body="Hi DeafCanWork team,\n\nPlease pass this message to "+company+" about the job \""+jobTitle+"\".\n\nFrom: "+d.name+" ("+d.email+")\n\n"+d.msg;
-      back.querySelector(".modal").innerHTML=
-        '<div class="sent" style="color:#a33">That didn\'t send — please use the email option below.</div>'+
-        '<p style="font-size:14px;color:#5a7a92">Your message is already filled into the email — just tap the button and press send:</p>'+
-        '<p style="text-align:center"><a class="apply" href="mailto:DeafWork2026@gmail.com?subject='+
-        encodeURIComponent("Message for "+company+": "+jobTitle)+
-        '&body='+encodeURIComponent(body)+'">📧 Email your message to DeafCanWork</a></p>'+
-        '<p style="text-align:center"><button type="button" id="msgfailclose" style="background:#f0f6fb;color:#0b3d62;font-weight:700;border:none;border-radius:12px;padding:12px 24px;font-size:15px;cursor:pointer">Close</button></p>';
-      document.getElementById("msgfailclose").addEventListener("click",function(){document.body.removeChild(back);});
-    }
-    fetch("/",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},
-      body:new URLSearchParams(new FormData(form)).toString()})
-    .then(function(r){
-      if(!r.ok)throw new Error("send failed");
-      back.querySelector(".modal").innerHTML='<div class="sent">✅ Message sent!<br><span style="font-weight:400;font-size:15px;color:#5a7a92">The employer will reply to your email.</span></div>';
-    })
-    .catch(msgFail);
+    var body="Hi DeafCanWork team,\n\nPlease pass this message to "+company+" about the job \""+jobTitle+"\".\n\nFrom: "+d.name+" ("+d.email+")\n\n"+d.msg;
+    back.querySelector(".modal").innerHTML=
+      '<div class="sent">One more tap and it\'s sent.</div>'+
+      '<p style="font-size:14px;color:#5a7a92">Your message is already filled into an email to DeafCanWork — tap the button, then press send in your email app. We pass it to the employer, and they reply to your email.</p>'+
+      '<p style="text-align:center"><a class="apply" href="mailto:DeafWork2026@gmail.com?subject='+
+      encodeURIComponent("Message for "+company+": "+jobTitle)+
+      '&body='+encodeURIComponent(body)+'">📧 Send your message</a></p>'+
+      '<p style="text-align:center"><button type="button" id="msgclose" style="background:#f0f6fb;color:#0b3d62;font-weight:700;border:none;border-radius:12px;padding:12px 24px;font-size:15px;cursor:pointer">Close</button></p>';
+    document.getElementById("msgclose").addEventListener("click",function(){document.body.removeChild(back);});
   });
 }
 
@@ -267,7 +245,7 @@ async function renderDirectory(sb){  // --- Directory mode: crawlable list so Go
       '<div class="s">'+esc(company)+' · '+esc(j.location||(j.remote?"Remote":""))+'</div></a>';
   }).join("");
   app.innerHTML='<h1>Deaf-friendly jobs</h1><p class="meta">'+jobs.length+' open listings</p>'+items+
-    '<p class="meta">Employers: <a href="'+SITE+'/employers.html">post a job for $49</a> — first 10 post free.</p>';
+    '<p class="meta">Employers: <a href="'+SITE+'/employers.html">post a job</a> — first listing free for 30 days.</p>';
   injectSchema({
     "@context":"https://schema.org","@type":"ItemList",
     "name":"Deaf-friendly job listings",
