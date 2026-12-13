@@ -94,7 +94,7 @@ function render(list){
     return '<div class="card">' +
       '<h2>' + esc(p.display_name || "DeafCanWork job seeker") + '</h2>' +
       (p.headline ? '<div class="headline">' + esc(p.headline) + '</div>' : '') +
-      '<div class="meta">' + esc(p.location || "") + (p.location && p.remote_ok ? ' · ' : '') + (p.remote_ok ? 'Open to remote work' : '') + '</div>' +
+      '<div class="meta">' + esc((p.location || "").replace(/,\s*/g, ", ")) + (p.location && p.remote_ok ? ' · ' : '') + (p.remote_ok ? 'Open to remote work' : '') + '</div>' +
       (p.remote_ok ? '<span class="badge remote">Remote OK</span>' : '') +
       (skills.length ? '<div class="skills">' + skills.map(function(s){return '<span class="badge">' + esc(s) + '</span>';}).join("") + '</div>' : '') +
       (p.about ? '<div class="about">' + esc(p.about) + '</div>' : '') +

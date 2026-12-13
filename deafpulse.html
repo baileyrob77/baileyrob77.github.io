@@ -74,36 +74,9 @@ footer{position:absolute;bottom:24px;font-size:13px;color:rgba(255,255,255,.5)}
 <div class="feat"><span>📹</span>Live hangouts</div>
 <div class="feat"><span>👁️</span>Visual stories</div>
 </div>
-<form class="signup" id="waitlist-form">
-<input type="email" id="waitlist-email" placeholder="Your email for early access" required/>
-<button type="submit" id="waitlist-btn">Notify Me</button>
-</form><div style="margin-top:26px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap"><a href="deafpulse-app.html" style="background:#1d2a4d;color:#fff;border:1px solid #3b82f6;border-radius:14px;padding:13px 26px;font-weight:700;text-decoration:none">Open Deaf Pulse →</a><a href="index.html" style="background:#141416;color:#fff;border:1px solid #2a2a2e;border-radius:14px;padding:13px 26px;font-weight:700;text-decoration:none">💼 Find Jobs on DeafCanWork</a></div>
-<p class="note" id="waitlist-note">It's live — tap Open Deaf Pulse and come on in. 🤟</p>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
-(function(){
-var sb=supabase.createClient('https://vdxncfcgtguzmsncjovl.supabase.co','sb_publishable_77Lm7XoBtEBCrcfjcsGb1g_wZSk0Wap');
-var form=document.getElementById('waitlist-form');
-form.addEventListener('submit',async function(e){
-e.preventDefault();
-var btn=document.getElementById('waitlist-btn');
-var note=document.getElementById('waitlist-note');
-var email=document.getElementById('waitlist-email').value.trim();
-if(!email)return;
-btn.disabled=true;btn.textContent='Joining...';
-try{
-var r=await sb.from('pulse_waitlist').insert({email:email});
-if(r.error)throw r.error;
-form.style.display='none';
-note.textContent='🤟🏽 You are on the list! Watch your inbox.';
-note.style.color='#e8edf2';note.style.fontWeight='700';
-}catch(err){
-btn.disabled=false;btn.textContent='Notify Me';
-note.textContent='Hmm, that did not go through — try again.';
-}
-});
-})();
-</script>
+<div style="margin-top:26px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap"><a href="deafpulse-app.html" style="background:#1d2a4d;color:#fff;border:1px solid #3b82f6;border-radius:14px;padding:13px 26px;font-weight:700;text-decoration:none">Open Deaf Pulse →</a><a href="index.html" style="background:#141416;color:#fff;border:1px solid #2a2a2e;border-radius:14px;padding:13px 26px;font-weight:700;text-decoration:none">💼 Find Jobs on DeafCanWork</a></div>
+<p class="note">It's live — tap Open Deaf Pulse and come on in. 🤟</p>
+
 </div>
 <footer>The Deaf Pulse © 2026 — Every Hand, One Pulse! 🤟<br><span style="font-size:12px"><a href="deafpulse-privacy.html" style="color:rgba(255,255,255,.65)">Privacy</a> · <a href="deafpulse-terms.html" style="color:rgba(255,255,255,.65)">Terms</a> · <a href="deafpulse-guidelines.html" style="color:rgba(255,255,255,.65)">Guidelines</a> · <a href="index.html" style="color:rgba(255,255,255,.65)">DeafCanWork</a></span></footer>
 </body>
